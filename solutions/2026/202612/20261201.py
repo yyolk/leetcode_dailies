@@ -29,6 +29,7 @@ class Solution:
         Returns:
             int: The nth ugly number.
         """
+
         # Compute LCMs once for the inclusion-exclusion formula.
         def lcm(x: int, y: int) -> int:
             return x * y // math.gcd(x, y)
@@ -40,15 +41,7 @@ class Solution:
 
         def count(x: int) -> int:
             # Count of numbers <= x divisible by a, b, or c.
-            return (
-                x // a
-                + x // b
-                + x // c
-                - x // ab
-                - x // bc
-                - x // ac
-                + x // abc
-            )
+            return x // a + x // b + x // c - x // ab - x // bc - x // ac + x // abc
 
         # Binary search the smallest x that has at least n ugly numbers <= x.
         left = 1
