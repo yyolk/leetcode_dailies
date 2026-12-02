@@ -145,7 +145,9 @@
    </a>
   </td>
   <td class="mon">
-   23
+   <a href="20261123.py">
+    23
+   </a>
   </td>
   <td class="tue">
    <a href="20261124.py">
