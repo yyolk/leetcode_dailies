@@ -2,6 +2,11 @@ name: Re-submit Open Daily PRs
 
 on:
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Optional: only re-submit this PR number (leave empty for all open dailies)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -12,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # need full history to checkout arbitrary SHAs
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
@@ -31,17 +38,39 @@ jobs:
         LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
         LEETCODE_CF_CLEARANCE: ${{ secrets.LEETCODE_CF_CLEARANCE }}
         GH_TOKEN: ${{ secrets.YYOLK_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+        TARGET_PR: ${{ inputs.pr_number }}
       run: |
-        # List open PRs with YYYYMMDD titles
-        open_prs=$(gh pr list --state open --json number,title,headRefOid --jq '.[] | select(.title | test("^[0-9]{8}$")) | "\(.number) \(.title) \(.headRefOid)"')
-        if [ -z "$open_prs" ]; then
-          echo "No open daily PRs found."
-          exit 0
-        fi
-        echo "$open_prs" | while read -r pr_number title sha; do
-          echo "Re-submitting PR #$pr_number ($title)"
+        set -euo pipefail
+        if [ -n "${TARGET_PR:-}" ]; then
+          # Single PR mode
+          pr_json=$(gh pr view "$TARGET_PR" --json number,title,headRefOid)
+          title=$(echo "$pr_json" | jq -r .title)
+          sha=$(echo "$pr_json" | jq -r .headRefOid)
+          if ! [[ "$title" =~ ^[0-9]{8}$ ]]; then
+            echo "PR #$TARGET_PR title '$title' is not a YYYYMMDD daily; skipping."
+            exit 0
+          fi
+          echo "Re-submitting single PR #$TARGET_PR ($title) at $sha"
+          git checkout "$sha"
           uv run --no-sync python -m generate_active_daily.submit_solution \
             --title "$title" \
-            --pr "$pr_number" \
-            --sha "$sha" || echo "Failed for PR #$pr_number"
-        done
+            --pr "$TARGET_PR" \
+            --sha "$sha" || echo "Failed for PR #$TARGET_PR"
+        else
+          # All open dailies
+          open_prs=$(gh pr list --state open --json number,title,headRefOid --jq '.[] | select(.title | test("^[0-9]{8}$")) | "\(.number) \(.title) \(.headRefOid)"')
+          if [ -z "$open_prs" ]; then
+            echo "No open daily PRs found."
+            exit 0
+          fi
+          echo "$open_prs" | while read -r pr_number title sha; do
+            echo "Re-submitting PR #$pr_number ($title) at $sha"
+            git checkout "$sha" || { echo "Could not checkout $sha for PR #$pr_number"; continue; }
+            uv run --no-sync python -m generate_active_daily.submit_solution \
+              --title "$title" \
+              --pr "$pr_number" \
+              --sha "$sha" || echo "Failed for PR #$pr_number"
+            # Return to a clean state for next iteration
+            git checkout - || true
+          done
+        fi
