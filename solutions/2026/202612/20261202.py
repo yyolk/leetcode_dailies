@@ -31,7 +31,9 @@ class Cashier:
     value will be accepted.
     """
 
-    def __init__(self, n: int, discount: int, products: list[int], prices: list[int]) -> None:
+    def __init__(
+        self, n: int, discount: int, products: list[int], prices: list[int]
+    ) -> None:
         # Store n and discount for later use
         self.n = n
         self.discount = discount
