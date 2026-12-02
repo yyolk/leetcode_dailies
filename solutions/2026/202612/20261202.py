@@ -25,9 +25,7 @@ class Solution:
     * `s` only contains lower case English letters.
     """
 
-    def smallest_string_with_swaps(
-        self, s: str, pairs: list[list[int]]
-    ) -> str:
+    def smallest_string_with_swaps(self, s: str, pairs: list[list[int]]) -> str:
         """Return the lex-smallest string obtainable by swapping pairs."""
         n = len(s)
         # Union-Find with path compression and union by rank.
