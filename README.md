@@ -8442,7 +8442,9 @@ python -m generate_problem_symlinks
       7
      </td>
      <td class="tue">
-      8
+      <a href="solutions/2026/202612/20261208.py">
+       8
+      </a>
      </td>
      <td class="wed">
       9
