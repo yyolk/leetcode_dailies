@@ -8,10 +8,7 @@ def test_match_replacement_examples(solution):
     )
 
     # Official Example 2.
-    assert (
-        solution.matchReplacement("fooleetbar", "f00l", [["o", "0"]])
-        is False
-    )
+    assert solution.matchReplacement("fooleetbar", "f00l", [["o", "0"]]) is False
 
     # Official Example 3.
     assert (
