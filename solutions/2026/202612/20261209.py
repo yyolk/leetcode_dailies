@@ -32,17 +32,22 @@ class Solution:
     * `oldi` and `newi` are either uppercase or lowercase English letters or digits."""
 
     def match_replacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
-        """...
+        # Map each old character to the set of characters it may become.
+        allowed: dict[str, set[str]] = {}
+        for old, new in mappings:
+            allowed.setdefault(old, set()).add(new)
 
-        Proposed solution ...
-
-        Args:
-            s (str): ...
-            sub (str): ...
-            mappings (list of list of str): ...
-
-        Returns:
-            bool: ..."""
-        ...
+        n, m = len(s), len(sub)
+        # Slide a window of length m over s.
+        for i in range(n - m + 1):
+            match = True
+            for j in range(m):
+                # Window char must equal the sub char or be a valid replacement.
+                if s[i + j] != sub[j] and s[i + j] not in allowed.get(sub[j], set()):
+                    match = False
+                    break
+            if match:
+                return True
+        return False
 
     matchReplacement = match_replacement
