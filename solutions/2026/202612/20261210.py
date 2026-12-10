@@ -5,8 +5,8 @@ class Solution:
     """2295. Replace Elements in an Array
 
     You are given a **0-indexed** array `nums` that consists of `n` **distinct**
-    positive integers. Apply `m` operations to this array, where in the `ith` operation
-    you replace the number `operations[i][0]` with `operations[i][1]`.
+    positive integers. Apply `m` operations to this array, where in the `ith`
+    operation you replace the number `operations[i][0]` with `operations[i][1]`.
 
     It is guaranteed that in the `ith` operation:
 
@@ -32,19 +32,19 @@ class Solution:
 
     * `operations[i][0]` will exist in `nums` when applying the `ith` operation.
 
-    * `operations[i][1]` will not exist in `nums` when applying the `ith` operation."""
+    * `operations[i][1]` will not exist in `nums` when applying the `ith`
+      operation.
+    """
 
     def array_change(self, nums: list[int], operations: list[list[int]]) -> list[int]:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            nums (list of int): ...
-            operations (list of list of int): ...
-
-        Returns:
-            list of int: ..."""
-        ...
+        # Map each value to its current index for O(1) lookups and updates.
+        pos = {num: i for i, num in enumerate(nums)}
+        for x, y in operations:
+            # Replace x with y at the stored index and update the map.
+            i = pos[x]
+            nums[i] = y
+            del pos[x]
+            pos[y] = i
+        return nums
 
     arrayChange = array_change
