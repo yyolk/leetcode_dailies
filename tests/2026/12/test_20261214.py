@@ -1,14 +1,17 @@
 def test_count_pyramids_examples(solution):
     assert solution.countPyramids([[0, 1, 1, 0], [1, 1, 1, 1]]) == 2
     assert solution.countPyramids([[1, 1, 1], [1, 1, 1]]) == 2
-    assert solution.countPyramids(
-        [
-            [1, 1, 1, 1, 0],
-            [1, 1, 1, 1, 1],
-            [1, 1, 1, 1, 1],
-            [0, 1, 0, 0, 1],
-        ]
-    ) == 13
+    assert (
+        solution.countPyramids(
+            [
+                [1, 1, 1, 1, 0],
+                [1, 1, 1, 1, 1],
+                [1, 1, 1, 1, 1],
+                [0, 1, 0, 0, 1],
+            ]
+        )
+        == 13
+    )
 
 
 def test_count_pyramids_trivial(solution):
