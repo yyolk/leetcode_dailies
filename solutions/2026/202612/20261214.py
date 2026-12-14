@@ -4,65 +4,60 @@
 class Solution:
     """2088. Count Fertile Pyramids in a Land
 
-    A farmer has a **rectangular grid** of land with `m` rows and `n` columns that can
-    be divided into unit cells. Each cell is either **fertile** (represented by a `1`)
-    or **barren** (represented by a `0`). All cells outside the grid are considered
-    barren.
+    Count the total number of pyramidal and inverse pyramidal plots
+    in a binary grid of fertile (1) and barren (0) land.
 
-    A **pyramidal plot** of land can be defined as a set of cells with the following
-    criteria:
+    A pyramidal plot has an apex at the top, expanding downward with
+    increasing width. An inverse one has the apex at the bottom.
 
-    1. The number of cells in the set has to be **greater than** `1` and all cells must
-    be **fertile**.
-
-    2. The **apex** of a pyramid is the **topmost** cell of the pyramid. The **height**
-    of a pyramid is the number of rows it covers. Let `(r, c)` be the apex of the
-    pyramid, and its height be `h`. Then, the plot comprises of cells `(i, j)` where `r
-    <= i <= r + h - 1` **and** `c - (i - r) <= j <= c + (i - r)`.
-
-    An **inverse pyramidal plot** of land can be defined as a set of cells with similar
-    criteria:
-
-    1. The number of cells in the set has to be **greater than** `1` and all cells must
-    be **fertile**.
-
-    2. The **apex** of an inverse pyramid is the **bottommost** cell of the inverse
-    pyramid. The **height** of an inverse pyramid is the number of rows it covers. Let
-    `(r, c)` be the apex of the pyramid, and its height be `h`. Then, the plot comprises
-    of cells `(i, j)` where `r - h + 1 <= i <= r` **and** `c - (r - i) <= j <= c + (r -
-    i)`.
-
-    Some examples of valid and invalid pyramidal (and inverse pyramidal) plots are shown
-    below. Black cells indicate fertile cells.
-
-    ![](https://assets.leetcode.com/uploads/2021/11/08/image.png)
-
-    Given a **0-indexed** `m x n` binary matrix `grid` representing the farmland, return
-    *the **total number** of pyramidal and inverse pyramidal plots that can be found in*
-    `grid`.
-
-    Constraints:
-
-    * `m == grid.length`
-
-    * `n == grid[i].length`
-
-    * `1 <= m, n <= 1000`
-
-    * `1 <= m * n <= 105`
-
-    * `grid[i][j]` is either `0` or `1`."""
+    Plots must have height greater than 1 (more than one cell).
+    """
 
     def count_pyramids(self, grid: list[list[int]]) -> int:
-        """...
+        if not grid or not grid[0]:
+            return 0
+        rows = len(grid)
+        cols = len(grid[0])
+        # dp[i][j] is one less than the max height of a pyramid with apex
+        # at (i, j). A single fertile cell is 0; barren is -1.
+        dp = [[0] * cols for _ in range(rows)]
+        total = 0
 
-        Proposed solution ...
+        # Upright pyramids: scan from bottom row upward.
+        for r in range(rows - 1, -1, -1):
+            for c in range(cols):
+                if grid[r][c] == 0:
+                    dp[r][c] = -1
+                elif r == rows - 1 or c == 0 or c == cols - 1:
+                    # Boundary fertile cells can only form height-1 (invalid).
+                    dp[r][c] = 0
+                else:
+                    # Max height limited by the three supporting cells below.
+                    below_min = min(
+                        dp[r + 1][c - 1],
+                        dp[r + 1][c],
+                        dp[r + 1][c + 1],
+                    )
+                    dp[r][c] = below_min + 1
+                    total += dp[r][c]
 
-        Args:
-            grid (list of list of int): ...
+        # Inverse pyramids: scan from top row downward, reusing the dp table.
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == 0:
+                    dp[r][c] = -1
+                elif r == 0 or c == 0 or c == cols - 1:
+                    dp[r][c] = 0
+                else:
+                    # Max height limited by the three supporting cells above.
+                    above_min = min(
+                        dp[r - 1][c - 1],
+                        dp[r - 1][c],
+                        dp[r - 1][c + 1],
+                    )
+                    dp[r][c] = above_min + 1
+                    total += dp[r][c]
 
-        Returns:
-            int: ..."""
-        ...
+        return total
 
     countPyramids = count_pyramids
