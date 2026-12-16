@@ -8488,7 +8488,9 @@ python -m generate_problem_symlinks
       </a>
      </td>
      <td class="wed">
-      16
+      <a href="solutions/2026/202612/20261216.py">
+       16
+      </a>
      </td>
      <td class="thu">
       17
