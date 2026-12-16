@@ -19,18 +19,37 @@ class Solution:
 
     * `1 <= nums.length <= 105`
 
-    * `-109 <= nums[i] <= 109`\u200b\u200b\u200b\u200b\u200b\u200b\u200b"""
+    * `-109 <= nums[i] <= 109`
+    """
 
     def longest_subarray(self, nums: list[int]) -> int:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            nums (list of int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        n = len(nums)
+        if n == 0:
+            return 0
+        # Longest non-decreasing ending at each index (no replacements).
+        left = [1] * n
+        for i in range(1, n):
+            if nums[i] >= nums[i - 1]:
+                left[i] = left[i - 1] + 1
+        # Longest non-decreasing starting at each index.
+        right = [1] * n
+        for i in range(n - 2, -1, -1):
+            if nums[i] <= nums[i + 1]:
+                right[i] = right[i + 1] + 1
+        # Base: no replacements needed.
+        res = max(left)
+        # Consider replacing each possible position.
+        for j in range(n):
+            len_left = left[j - 1] if j > 0 else 0
+            len_right = right[j + 1] if j < n - 1 else 0
+            if j > 0 and j < n - 1 and nums[j - 1] <= nums[j + 1]:
+                # Can join left and right by choosing a suitable replacement value.
+                candidate = len_left + 1 + len_right
+            else:
+                # Can extend only one side.
+                candidate = max(len_left + 1, 1 + len_right)
+            if candidate > res:
+                res = candidate
+        return res
 
     longestSubarray = longest_subarray
