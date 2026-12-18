@@ -1,5 +1,7 @@
 # https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/
 
+from functools import cache
+
 
 class Solution:
     """3500. Minimum Cost to Divide Array Into Subarrays
@@ -29,17 +31,30 @@ class Solution:
     * `1 <= k <= 1000`"""
 
     def minimum_cost(self, nums: list[int], cost: list[int], k: int) -> int:
-        """...
+        n = len(nums)
+        # Prefix sums: pa[i] = sum(nums[0..i-1]), pc similarly for cost.
+        pa = [0] * (n + 1)
+        pc = [0] * (n + 1)
+        for i in range(n):
+            pa[i + 1] = pa[i] + nums[i]
+            pc[i + 1] = pc[i] + cost[i]
 
-        Proposed solution ...
+        # dp(i) = min cost for the suffix starting at index i.
+        # The k * order term is rewritten as k * remaining cost sum per segment.
+        @cache
+        def dp(i: int) -> int:
+            if i == n:
+                return 0
+            ans = float("inf")
+            for j in range(i, n):
+                # Segment [i..j]: base * cost_sum + k * total_remaining_cost
+                cand = pa[j + 1] * (pc[j + 1] - pc[i])
+                cand += k * (pc[n] - pc[i])
+                cand += dp(j + 1)
+                if cand < ans:
+                    ans = cand
+            return ans
 
-        Args:
-            nums (list of int): ...
-            cost (list of int): ...
-            k (int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        return dp(0)
 
     minimumCost = minimum_cost
