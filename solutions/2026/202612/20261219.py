@@ -22,19 +22,24 @@ class Solution:
 
     * `1 <= s.length <= 1000`
 
-    * `words[i]` and `s` consist of only lowercase English letters."""
+    * `words[i]` and `s` consist of only lowercase English letters.
+    """
 
     def is_prefix_string(self, s: str, words: list[str]) -> bool:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            s (str): ...
-            words (list of str): ...
-
-        Returns:
-            bool: ..."""
-        ...
+        # Track current position in s while matching successive words.
+        pos = 0
+        for word in words:
+            # Already covered s exactly; extra word makes the concat longer.
+            if pos == len(s):
+                return False
+            # Next segment of s must match this word exactly.
+            if not s.startswith(word, pos):
+                return False
+            pos += len(word)
+            # Exact cover of s by this prefix of words.
+            if pos == len(s):
+                return True
+        # Words exhausted without covering s exactly.
+        return False
 
     isPrefixString = is_prefix_string
