@@ -1,17 +1,13 @@
 def test_is_prefix_string_examples(solution):
     # Example 1: s formed by first 3 words
     assert (
-        solution.isPrefixString(
-            "iloveleetcode", ["i", "love", "leetcode", "apples"]
-        )
+        solution.isPrefixString("iloveleetcode", ["i", "love", "leetcode", "apples"])
         is True
     )
 
     # Example 2: cannot form s from any prefix of words
     assert (
-        solution.isPrefixString(
-            "iloveleetcode", ["apples", "i", "love", "leetcode"]
-        )
+        solution.isPrefixString("iloveleetcode", ["apples", "i", "love", "leetcode"])
         is False
     )
 
