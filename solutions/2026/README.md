@@ -2380,7 +2380,9 @@
       17
      </td>
      <td class="fri">
-      18
+      <a href="202612/20261218.py">
+       18
+      </a>
      </td>
      <td class="sat">
       <a href="202612/20261219.py">
