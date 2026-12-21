@@ -55,6 +55,25 @@ mutation ApplyTimeTravelTicketV2($challengeQuestionId: ID!, $submissionId: ID) {
 }
 """
 
+DAILY_CHALLENGE_QUERY = """
+query dailyCodingQuestionRecords($year: Int!, $month: Int!) {
+  dailyCodingChallengeV2(year: $year, month: $month) {
+    challenges {
+      date
+      userStatus
+      link
+      id
+      question {
+        questionId
+        questionFrontendId
+        title
+        titleSlug
+      }
+    }
+  }
+}
+"""
+
 
 class SubmitError(RuntimeError):
     """LeetCode rejected the submission or the unofficial API failed."""
@@ -107,6 +126,44 @@ def apply_time_travel_ticket(
     )
     raise_for_leetcode_status(response)
     return response.json().get("data", {}).get("applyTimeTravelTicketV2", {})
+
+
+def fetch_challenge_question_id(yyyymmdd: str, session: str, csrf: str) -> str | None:
+    """Fetch the daily-specific challengeQuestionId for a YYYYMMDD date.
+
+    Uses dailyCodingChallengeV2. The ID is different from the regular problem questionId.
+    """
+    try:
+        day = datetime.strptime(yyyymmdd, "%Y%m%d")
+        year = day.year
+        month = day.month
+        date_str = day.strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+    payload = {
+        "query": DAILY_CHALLENGE_QUERY,
+        "variables": {"year": year, "month": month},
+        "operationName": "dailyCodingQuestionRecords",
+    }
+    response = leetcode_http.request(
+        "post",
+        f"{LEETCODE_BASE_URL}/graphql/",
+        headers=_session_headers(csrf, f"{LEETCODE_BASE_URL}/"),
+        cookies=_session_cookies(session, csrf),
+        json=payload,
+        timeout=30,
+    )
+    raise_for_leetcode_status(response)
+    data = response.json().get("data", {}).get("dailyCodingChallengeV2", {})
+    challenges = data.get("challenges") or []
+    for challenge in challenges:
+        if challenge.get("date") == date_str:
+            # Prefer explicit id if the schema returns it; otherwise fall back.
+            challenge_id = challenge.get("id")
+            if challenge_id:
+                return str(challenge_id)
+    return None
 
 
 def slug_from_url(url: str) -> str | None:
@@ -497,8 +554,17 @@ def main(argv: list[str] | None = None) -> int:
     # Apply Time Travel Ticket for late dailies to keep the streak
     if date_name and is_late_daily(date_name):
         try:
+            challenge_id = fetch_challenge_question_id(date_name, session, csrf)
+            if not challenge_id:
+                # Fall back to the regular questionId if the daily challenge ID is unavailable.
+                # The mutation requires the daily-specific ID (e.g. 2869 vs 2227).
+                challenge_id = question_id
+                print(
+                    f"Could not resolve daily challengeQuestionId for {date_name}; "
+                    f"falling back to questionId {question_id}"
+                )
             ticket_result = apply_time_travel_ticket(
-                question_id, submission_id, session, csrf
+                challenge_id, submission_id, session, csrf
             )
             if ticket_result.get("ok"):
                 streak = ticket_result.get("streakCounter", {}).get("streakCount")
