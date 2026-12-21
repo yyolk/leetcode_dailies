@@ -535,7 +535,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             challenge_id = fetch_challenge_question_id(slug, session, csrf)
             if not challenge_id:
-                print("Time Travel Ticket not applied: could not resolve challengeQuestionId.")
+                print(
+                    "Time Travel Ticket not applied: could not resolve challengeQuestionId."
+                )
             else:
                 ticket_result = apply_time_travel_ticket(
                     challenge_id, submission_id, session, csrf
@@ -562,7 +564,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.pr:
         post_pr_comment(args.pr, comment)
         print(f"Posted benchmark comment on PR #{args.pr}")
-        write_github_output("comment_url", f"https://github.com/{{owner}}/{{repo}}/pull/{args.pr}#issuecomment-")
+        write_github_output(
+            "comment_url",
+            f"https://github.com/{{owner}}/{{repo}}/pull/{args.pr}#issuecomment-",
+        )
 
     return 0
 
