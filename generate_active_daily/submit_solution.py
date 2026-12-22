@@ -109,6 +109,42 @@ def apply_time_travel_ticket(
     return response.json().get("data", {}).get("applyTimeTravelTicketV2", {})
 
 
+def fetch_challenge_question_id(slug: str, session: str, csrf: str) -> str | None:
+    """Fetch the daily-specific challengeQuestionId for a problem slug.
+
+    The ApplyTimeTravelTicketV2 mutation requires the challengeQuestion.id
+    (e.g. 2869), not the regular problem questionId. This is available from
+    question(titleSlug).challengeQuestion.id.
+    """
+    query = {
+        "query": """
+            query qdChallengeQuestion($titleSlug: String!) {
+                question(titleSlug: $titleSlug) {
+                    challengeQuestion {
+                        id
+                        date
+                    }
+                }
+            }
+        """,
+        "variables": {"titleSlug": slug},
+        "operationName": "qdChallengeQuestion",
+    }
+    response = leetcode_http.request(
+        "post",
+        f"{LEETCODE_BASE_URL}/graphql/",
+        headers=_session_headers(csrf, f"{LEETCODE_BASE_URL}/problems/{slug}/"),
+        cookies=_session_cookies(session, csrf),
+        json=query,
+        timeout=30,
+    )
+    raise_for_leetcode_status(response)
+    data = response.json().get("data", {}).get("question", {})
+    challenge = data.get("challengeQuestion") or {}
+    challenge_id = challenge.get("id")
+    return str(challenge_id) if challenge_id else None
+
+
 def slug_from_url(url: str) -> str | None:
     match = SLUG_RE.search(url or "")
     return match.group(1) if match else None
@@ -497,20 +533,22 @@ def main(argv: list[str] | None = None) -> int:
     # Apply Time Travel Ticket for late dailies to keep the streak
     if date_name and is_late_daily(date_name):
         try:
-            ticket_result = apply_time_travel_ticket(
-                question_id, submission_id, session, csrf
-            )
-            if ticket_result.get("ok"):
-                streak = ticket_result.get("streakCounter", {}).get("streakCount")
+            challenge_id = fetch_challenge_question_id(slug, session, csrf)
+            if not challenge_id:
                 print(
-                    f"Applied Time Travel Ticket for {date_name}; streak now {streak}"
+                    "Time Travel Ticket not applied: could not resolve challengeQuestionId."
                 )
             else:
-                print(
-                    f"Time Travel Ticket not applied: {ticket_result.get('error') or 'unknown'}"
+                ticket_result = apply_time_travel_ticket(
+                    challenge_id, submission_id, session, csrf
                 )
+                if ticket_result.get("ok"):
+                    print(f"Applied Time Travel Ticket for {date_name}.")
+                else:
+                    error = ticket_result.get("error") or "unknown error"
+                    print(f"Time Travel Ticket not applied: {error}")
         except Exception as exc:
-            print(f"Failed to apply Time Travel Ticket: {exc}")
+            print(f"Time Travel Ticket not applied: {exc}")
 
     comment = format_benchmark_comment(
         runtime=result["runtime"],
@@ -521,20 +559,18 @@ def main(argv: list[str] | None = None) -> int:
         sha=args.sha,
         submission_id=submission_id,
     )
-    print(comment, end="")
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        Path(summary).write_text(
-            "## LeetCode submit\n\n" + comment,
-            encoding="utf-8",
-        )
+    print(comment)
+
     if args.pr:
         post_pr_comment(args.pr, comment)
-        write_github_output("posted", "true")
-        write_github_output("comment", comment_for_notification(comment))
         print(f"Posted benchmark comment on PR #{args.pr}")
+        write_github_output(
+            "comment_url",
+            f"https://github.com/{{owner}}/{{repo}}/pull/{args.pr}#issuecomment-",
+        )
+
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

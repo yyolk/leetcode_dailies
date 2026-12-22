@@ -18,7 +18,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch-depth: 0  # need full history to checkout arbitrary SHAs
+        fetch-depth: 0  # need full history to show files from arbitrary SHAs
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
@@ -41,6 +41,27 @@ jobs:
         TARGET_PR: ${{ inputs.pr_number }}
       run: |
         set -euo pipefail
+        extract_and_submit() {
+          local pr_number="$1"
+          local title="$2"
+          local sha="$3"
+          local solution_rel="solutions/${title:0:4}/${title:0:6}/${title}.py"
+          local tmp_source
+          tmp_source=$(mktemp)
+          if ! git show "$sha:$solution_rel" > "$tmp_source" 2>/dev/null; then
+            echo "Could not extract $solution_rel from $sha for PR #$pr_number"
+            rm -f "$tmp_source"
+            return 1
+          fi
+          echo "Re-submitting PR #$pr_number ($title) using solution from $sha"
+          uv run --no-sync python -m generate_active_daily.submit_solution \
+            --source "$tmp_source" \
+            --title "$title" \
+            --pr "$pr_number" \
+            --sha "$sha" || echo "Failed for PR #$pr_number"
+          rm -f "$tmp_source"
+        }
+
         if [ -n "${TARGET_PR:-}" ]; then
           # Single PR mode
           pr_json=$(gh pr view "$TARGET_PR" --json number,title,headRefOid)
@@ -50,12 +71,7 @@ jobs:
             echo "PR #$TARGET_PR title '$title' is not a YYYYMMDD daily; skipping."
             exit 0
           fi
-          echo "Re-submitting single PR #$TARGET_PR ($title) at $sha"
-          git checkout "$sha"
-          uv run --no-sync python -m generate_active_daily.submit_solution \
-            --title "$title" \
-            --pr "$TARGET_PR" \
-            --sha "$sha" || echo "Failed for PR #$TARGET_PR"
+          extract_and_submit "$TARGET_PR" "$title" "$sha"
         else
           # All open dailies
           open_prs=$(gh pr list --state open --json number,title,headRefOid --jq '.[] | select(.title | test("^[0-9]{8}$")) | "\(.number) \(.title) \(.headRefOid)"')
@@ -64,13 +80,6 @@ jobs:
             exit 0
           fi
           echo "$open_prs" | while read -r pr_number title sha; do
-            echo "Re-submitting PR #$pr_number ($title) at $sha"
-            git checkout "$sha" || { echo "Could not checkout $sha for PR #$pr_number"; continue; }
-            uv run --no-sync python -m generate_active_daily.submit_solution \
-              --title "$title" \
-              --pr "$pr_number" \
-              --sha "$sha" || echo "Failed for PR #$pr_number"
-            # Return to a clean state for next iteration
-            git checkout - || true
+            extract_and_submit "$pr_number" "$title" "$sha" || true
           done
         fi
