@@ -145,7 +145,9 @@
    </a>
   </td>
   <td class="mon">
-   23
+   <a href="20261123.py">
+    23
+   </a>
   </td>
   <td class="tue">
    <a href="20261124.py">
@@ -168,12 +170,16 @@
    </a>
   </td>
   <td class="sat">
-   28
+   <a href="20261128.py">
+    28
+   </a>
   </td>
  </tr>
  <tr>
   <td class="sun">
-   29
+   <a href="20261129.py">
+    29
+   </a>
   </td>
   <td class="mon">
    30
