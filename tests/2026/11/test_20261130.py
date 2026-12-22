@@ -3,7 +3,8 @@ from pathlib import Path
 
 
 def _load_cashier():
-    root = Path(__file__).resolve().parents[2]
+    # tests/2026/11/test_*.py -> parents[0]=11, [1]=2026, [2]=tests, [3]=repo root
+    root = Path(__file__).resolve().parents[3]
     path = root / "solutions" / "2026" / "202611" / "20261130.py"
     spec = importlib.util.spec_from_file_location("daily_20261130", path)
     module = importlib.util.module_from_spec(spec)
