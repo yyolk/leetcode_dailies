@@ -1,0 +1,51 @@
+name: Re-submit Daily by Date
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Daily date in YYYYMMDD format (e.g. 20261217)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  resubmit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version-file: pyproject.toml
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+    - name: Install dependencies
+      run: |
+        uv sync --no-install-project
+        uv pip install curl_cffi
+    - name: Re-submit daily by date
+      env:
+        PYTHONPATH: .
+        LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
+        LEETCODE_CF_CLEARANCE: ${{ secrets.LEETCODE_CF_CLEARANCE }}
+        TARGET_DATE: ${{ inputs.date }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$TARGET_DATE" =~ ^[0-9]{8}$ ]]; then
+          echo "Error: date must be YYYYMMDD (got '$TARGET_DATE')."
+          exit 1
+        fi
+        solution_path="solutions/${TARGET_DATE:0:4}/${TARGET_DATE:0:6}/${TARGET_DATE}.py"
+        if [ ! -f "$solution_path" ]; then
+          echo "Error: solution file not found at $solution_path on main."
+          exit 1
+        fi
+        echo "Re-submitting daily $TARGET_DATE from main ($solution_path)"
+        uv run --no-sync python -m generate_active_daily.submit_solution \
+          --title "$TARGET_DATE"
