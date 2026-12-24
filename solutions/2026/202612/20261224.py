@@ -1,4 +1,5 @@
 # https://leetcode.com/problems/bulb-switcher/
+import math
 
 
 class Solution:
@@ -18,15 +19,8 @@ class Solution:
     * `0 <= n <= 109`"""
 
     def bulb_switch(self, n: int) -> int:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            n (int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        # Only perfect squares have an odd number of factors, so they remain on.
+        # The count of perfect squares <= n is floor(sqrt(n)).
+        return math.isqrt(n)
 
     bulbSwitch = bulb_switch
