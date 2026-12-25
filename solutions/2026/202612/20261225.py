@@ -32,16 +32,24 @@ class Solution:
     * `0 <= presses <= 1000`"""
 
     def flip_lights(self, n: int, presses: int) -> int:
-        """...
+        """Return the number of distinct bulb configurations.
 
-        Proposed solution ...
-
-        Args:
-            n (int): ...
-            presses (int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        Only the first three bulbs need consideration because later bulbs are
+        determined by the first three. Presses of the same button cancel in
+        pairs, so only the parity of each button and the total count matter.
+        """
+        # Later bulbs repeat patterns from the first three.
+        n = min(n, 3)
+        # Zero presses leaves the single initial state.
+        if presses == 0:
+            return 1
+        # One press yields a different count for each n.
+        if presses == 1:
+            return [2, 3, 4][n - 1]
+        # Two presses.
+        if presses == 2:
+            return [2, 4, 7][n - 1]
+        # Three or more presses saturate the reachable states.
+        return [2, 4, 8][n - 1]
 
     flipLights = flip_lights
