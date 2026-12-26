@@ -25,15 +25,12 @@ class Solution:
     * `1 <= bulbs[i] <= 100`"""
 
     def toggle_light_bulbs(self, bulbs: list[int]) -> list[int]:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            bulbs (list of int): ...
-
-        Returns:
-            list of int: ..."""
-        ...
+        # Track on/off state for bulbs 1..100 (index 0 unused).
+        on = [False] * 101
+        for bulb in bulbs:
+            # Toggle the current state of this bulb.
+            on[bulb] = not on[bulb]
+        # Return the sorted list of bulbs that remain on.
+        return [i for i in range(1, 101) if on[i]]
 
     toggleLightBulbs = toggle_light_bulbs
