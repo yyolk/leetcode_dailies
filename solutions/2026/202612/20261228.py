@@ -28,18 +28,36 @@ class Solution:
 
     * `1 <= n == lights.length <= 105`
 
-    * `0 <= lights[i] <= n`"""
+    * `0 <= lights[i] <= n`
+    """
 
     def min_lights(self, lights: list[int]) -> int:
-        """...
+        n = len(lights)
+        # Difference array to mark coverage from existing working bulbs.
+        diff = [0] * (n + 1)
+        for i, radius in enumerate(lights):
+            if radius > 0:
+                left = max(0, i - radius)
+                right = min(n - 1, i + radius)
+                diff[left] += 1
+                if right + 1 <= n:
+                    diff[right + 1] -= 1
 
-        Proposed solution ...
-
-        Args:
-            lights (list of int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        # Sweep to find contiguous unlit intervals and cover each with radius-1 bulbs.
+        # Each additional bulb covers at most 3 positions, so ceil(length / 3).
+        ans = 0
+        coverage = 0
+        unlit = 0
+        for i in range(n):
+            coverage += diff[i]
+            if coverage == 0:
+                unlit += 1
+            else:
+                if unlit:
+                    ans += (unlit + 2) // 3
+                    unlit = 0
+        if unlit:
+            ans += (unlit + 2) // 3
+        return ans
 
     minLights = min_lights
