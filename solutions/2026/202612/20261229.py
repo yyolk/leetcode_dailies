@@ -36,20 +36,33 @@ class Solution:
 
     * The input graph is **guaranteed** to be a **DAG**.
 
-    * There are no duplicate edges."""
+    * There are no duplicate edges.
+    """
 
     def max_profit(self, n: int, edges: list[list[int]], score: list[int]) -> int:
-        """...
+        # Bitmask of nodes that must precede each node.
+        need = [0] * n
+        for u, v in edges:
+            need[v] |= 1 << u
 
-        Proposed solution ...
+        # dp[mask] holds the maximum profit for the subset of nodes in the mask.
+        size = 1 << n
+        dp = [-1] * size
+        dp[0] = 0
 
-        Args:
-            n (int): ...
-            edges (list of list of int): ...
-            score (list of int): ...
+        for mask in range(size):
+            if dp[mask] == -1:
+                continue
+            # 1-based position for the next node.
+            pos = mask.bit_count() + 1
+            for i in range(n):
+                # Skip if already placed or prerequisites unmet.
+                if (mask & (1 << i)) == 0 and (mask & need[i]) == need[i]:
+                    new_mask = mask | (1 << i)
+                    profit = dp[mask] + pos * score[i]
+                    if profit > dp[new_mask]:
+                        dp[new_mask] = profit
 
-        Returns:
-            int: ..."""
-        ...
+        return dp[size - 1]
 
     maxProfit = max_profit
