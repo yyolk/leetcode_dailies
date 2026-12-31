@@ -24,18 +24,19 @@ class Solution:
 
     * `ui != vi`
 
-    * The given `edges` represent a valid star graph."""
+    * The given `edges` represent a valid star graph.
+    """
 
     def find_center(self, edges: list[list[int]]) -> int:
-        """...
+        """Return the center node of the star graph.
 
-        Proposed solution ...
-
-        Args:
-            edges (list of list of int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        The center is the only node that appears in more than one edge.
+        Any two edges share exactly the center node.
+        """
+        # Check the first two edges; their common node is the center.
+        u, v = edges[0]
+        if u == edges[1][0] or u == edges[1][1]:
+            return u
+        return v
 
     findCenter = find_center
