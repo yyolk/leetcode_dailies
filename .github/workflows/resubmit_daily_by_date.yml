@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   resubmit:
+    name: Re-submit ${{ inputs.date }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -28,6 +29,14 @@ jobs:
       run: |
         uv sync --no-install-project
         uv pip install curl_cffi
+    - name: Record target date
+      env:
+        TARGET_DATE: ${{ inputs.date }}
+      run: |
+        echo "Target date: $TARGET_DATE"
+        echo "### Re-submit daily $TARGET_DATE" >> "$GITHUB_STEP_SUMMARY"
+        echo "" >> "$GITHUB_STEP_SUMMARY"
+        echo "Date: \`$TARGET_DATE\`" >> "$GITHUB_STEP_SUMMARY"
     - name: Re-submit daily by date
       env:
         PYTHONPATH: .
