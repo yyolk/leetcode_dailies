@@ -6,6 +6,9 @@ def test_sort_items_examples(solution):
     ) == [6, 3, 4, 5, 2, 0, 7, 1]
 
     # Example 2: cycle in dependencies, must return empty list.
-    assert solution.sortItems(
-        8, 2, [-1, -1, 1, 0, 0, 1, 0, -1], [[], [6], [5], [6], [3], [], [4], []]
-    ) == []
+    assert (
+        solution.sortItems(
+            8, 2, [-1, -1, 1, 0, 0, 1, 0, -1], [[], [6], [5], [6], [3], [], [4], []]
+        )
+        == []
+    )

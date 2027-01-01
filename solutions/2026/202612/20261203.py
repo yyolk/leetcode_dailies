@@ -82,9 +82,7 @@ class Solution:
             return order if len(order) == len(nodes) else []
 
         # Sort groups first to respect inter-group dependencies.
-        group_order = topo_sort(
-            group_graph, group_indegree, list(range(group_id))
-        )
+        group_order = topo_sort(group_graph, group_indegree, list(range(group_id)))
         if not group_order:
             return []
 
