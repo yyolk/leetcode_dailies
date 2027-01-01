@@ -44,31 +44,36 @@ class Solution:
         self, n: int, m: int, group: list[int], before_items: list[list[int]]
     ) -> list[int]:
         # Assign unique groups to items that belong to no group.
-        group_id = m
         for i in range(n):
             if group[i] == -1:
-                group[i] = group_id
-                group_id += 1
+                group[i] = m
+                m += 1
 
-        # Build item and group dependency graphs and in-degrees.
+        # Build graphs: item graph only for same-group deps, group graph for cross-group.
+        # Use sets for group edges to avoid multi-edges.
         item_graph = [[] for _ in range(n)]
-        group_graph = [[] for _ in range(group_id)]
         item_indegree = [0] * n
-        group_indegree = [0] * group_id
+        group_graph = [set() for _ in range(m)]
+        group_indegree = [0] * m
+        items_by_group = [[] for _ in range(m)]
+
         for i in range(n):
+            g = group[i]
+            items_by_group[g].append(i)
             for prev in before_items[i]:
-                # Item dependency: prev must come before i.
-                item_graph[prev].append(i)
-                item_indegree[i] += 1
-                # Group dependency if different groups.
-                if group[prev] != group[i]:
-                    group_graph[group[prev]].append(group[i])
-                    group_indegree[group[i]] += 1
+                pg = group[prev]
+                if g == pg:
+                    # Intra-group dependency.
+                    item_graph[prev].append(i)
+                    item_indegree[i] += 1
+                else:
+                    # Inter-group dependency, unique.
+                    if g not in group_graph[pg]:
+                        group_graph[pg].add(g)
+                        group_indegree[g] += 1
 
         # Topological sort helper using Kahn's algorithm.
-        def topo_sort(
-            graph: list[list[int]], indegree: list[int], nodes: list[int]
-        ) -> list[int]:
+        def topo_sort(graph, indegree, nodes):
             queue = deque(node for node in nodes if indegree[node] == 0)
             order = []
             while queue:
@@ -78,34 +83,20 @@ class Solution:
                     indegree[neighbor] -= 1
                     if indegree[neighbor] == 0:
                         queue.append(neighbor)
-            # Return order only if all nodes processed (no cycle).
             return order if len(order) == len(nodes) else []
 
-        # Sort groups first to respect inter-group dependencies.
-        group_order = topo_sort(group_graph, group_indegree, list(range(group_id)))
+        # Sort groups.
+        group_order = topo_sort(group_graph, group_indegree, range(m))
         if not group_order:
             return []
 
-        # Collect items per group.
-        items_by_group = [[] for _ in range(group_id)]
-        for i in range(n):
-            items_by_group[group[i]].append(i)
-
-        # For each group in order, sort its items respecting intra-group deps.
+        # For each group, sort items using prebuilt item graph (only intra edges).
         result = []
         for g in group_order:
             group_items = items_by_group[g]
             if not group_items:
                 continue
-            # Build local graph for items in this group only.
-            local_graph = [[] for _ in range(n)]
-            local_indegree = [0] * n
-            for i in group_items:
-                for prev in before_items[i]:
-                    if group[prev] == g:
-                        local_graph[prev].append(i)
-                        local_indegree[i] += 1
-            item_order = topo_sort(local_graph, local_indegree, group_items)
+            item_order = topo_sort(item_graph, item_indegree, group_items)
             if not item_order:
                 return []
             result.extend(item_order)
