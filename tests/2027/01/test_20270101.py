@@ -1,5 +1,6 @@
 def _set_bad_version(solution, bad: int) -> None:
     """Inject a mock isBadVersion into the solution module."""
+
     def is_bad_version(version: int) -> bool:
         return version >= bad
 
