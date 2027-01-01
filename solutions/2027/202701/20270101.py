@@ -25,15 +25,19 @@ class Solution:
         def isBadVersion(version: int) -> bool:"""
 
     def first_bad_version(self, n: int) -> int:
-        """...
-
-        Proposed solution ...
-
-        Args:
-            n (int): ...
-
-        Returns:
-            int: ..."""
-        ...
+        # Binary search for the leftmost bad version.
+        # Versions are monotonic: once bad, all later versions are bad.
+        left = 1
+        right = n
+        while left < right:
+            # Avoid potential overflow in other languages; safe in Python.
+            mid = left + (right - left) // 2
+            if isBadVersion(mid):
+                # mid is bad; first bad is at or before mid.
+                right = mid
+            else:
+                # mid is good; first bad is after mid.
+                left = mid + 1
+        return left
 
     firstBadVersion = first_bad_version
