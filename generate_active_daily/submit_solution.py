@@ -69,7 +69,11 @@ class CloudflareBlockedError(SubmitError):
 
 
 def is_late_daily(yyyymmdd: str) -> bool:
-    """True when the daily date is before today (UTC) in the same year."""
+    """True when the daily date is strictly before today (UTC).
+
+    Cross-year dates (e.g. a December 2026 daily on 1 January 2027) are
+    considered late so a Time Travel Ticket can still be applied.
+    """
     if not DATE_TITLE_RE.match(yyyymmdd or ""):
         return False
     try:
@@ -77,7 +81,7 @@ def is_late_daily(yyyymmdd: str) -> bool:
         today = datetime.now(timezone.utc).replace(
             hour=0, minute=0, second=0, microsecond=0
         )
-        return day < today and day.year == today.year
+        return day < today
     except ValueError:
         return False
 
