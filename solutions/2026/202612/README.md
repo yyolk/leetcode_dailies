@@ -43,7 +43,9 @@
    </a>
   </td>
   <td class="thu">
-   3
+   <a href="20261203.py">
+    3
+   </a>
   </td>
   <td class="fri">
    <a href="20261204.py">
